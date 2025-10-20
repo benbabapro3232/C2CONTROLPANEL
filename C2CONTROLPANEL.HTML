@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C2BotNetReaper - Powered by Cloudflare</title>
+    <!--
+        For production, replace the Tailwind CDN with a locally built CSS file.
+        To generate tailwind.css:
+        1. Install Tailwind CLI: `npm install -D tailwindcss`
+        2. Create a tailwind.config.js file: `npx tailwindcss init`
+        3. Configure tailwind.config.js with content paths (e.g., ['./*.html'])
+        4. Run `npx tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify`
+        5. Reference the output CSS below
+    -->
+    <link href="/css/tailwind.css" rel="stylesheet">
+    <style>
+        body { 
+            background: linear-gradient(to bottom, #ffffff, #e5e7eb); 
+            font-family: 'Inter', sans-serif; 
+            color: #1f2937; 
+        }
+        .console-output { 
+            min-height: 300px; 
+            overflow-y: auto; 
+            background: #f9fafb; 
+            border: 1px solid #d1d5db; 
+            border-radius: 0.5rem; 
+            padding: 1.5rem; 
+        }
+        .hidden { display: none; }
+        .cf-challenge { 
+            font-family: 'Inter', sans-serif; 
+            background: #ffffff; 
+            color: #1f2937; 
+            border: 2px solid #2563eb; 
+            border-radius: 0.5rem; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+        }
+        input, select, button { 
+            transition: all 0.3s ease; 
+        }
+        button:hover { 
+            transform: translateY(-1px); 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
+        }
+        h1 { font-weight: 700; }
+        p { font-weight: 400; }
+    </style>
+</head>
+<body class="p-8">
+    <!-- Cloudflare Challenge Screen (Simulated) -->
+    <div id="cf-challenge" class="max-w-3xl mx-auto text-center">
+        <div class="cf-challenge p-10">
+            <h1 class="text-3xl font-bold text-blue-600 mb-4">Verifying Your Connection...</h1>
+            <p class="mb-4 text-gray-600">C2BotNetReaper is secured by Cloudflare's global network</p>
+            <div class="animate-pulse mb-6">
+                <div class="inline-block w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+            </div>
+            <p class="text-sm text-gray-500 mb-4">Ensuring secure access to our connectivity cloud</p>
+            <div class="bg-gray-50 p-4 rounded-lg text-left inline-block">
+                <p class="text-gray-600">[INFO] Ray ID: 123abc456def789</p>
+                <p class="text-gray-600">[INFO] Your IP: 192.168.1.100</p>
+                <p class="text-gray-600">[INFO] API: https://www.cloudflare.com/</p>
+                <p class="text-gray-600">[INFO] Dashboard: https://cloudfare.com</p>
+                <p class="text-gray-600">[INFO] Date: 2025-10-20 20:53:00 UTC</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="max-w-3xl mx-auto hidden">
+        <h1 class="text-4xl font-bold text-blue-700 mb-6 text-center">C2BotNetReaper</h1>
+        <p class="text-center text-gray-600 mb-4">Connect, protect, and build everywhere with Cloudflare</p>
+        <div class="mb-6 bg-white p-8 rounded-lg shadow-md">
+            <input id="auth-key" type="password" placeholder="Enter Authentication Key" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <p id="auth-error" class="text-red-500 mt-2 hidden">[ERROR] Invalid authentication key!</p>
+            <p class="text-gray-500 mt-2">[INFO] Hint: Password is 'bot1'</p>
+        </div>
+        <button onclick="handleLogin()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg">Login</button>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="max-w-3xl mx-auto hidden">
+        <h1 class="text-4xl font-bold text-blue-700 mb-6 text-center">C2BotNetReaper Control Panel</h1>
+        <p class="text-center text-gray-600 mb-4">Secured by Cloudflare API: https://www.cloudflare.com/</p>
+        <div id="stats" class="mb-6 bg-white p-6 rounded-lg shadow-md text-gray-700"></div>
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button onclick="showScreen('ddos-menu')" class="bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-lg font-semibold">1. Launch DDoS Attack</button>
+            <button onclick="exitSystem()" class="bg-red-500 hover:bg-red-600 text-white p-4 rounded-lg font-semibold">2. Exit System</button>
+        </div>
+        <p id="menu-error" class="text-red-500 hidden">[ERROR] Invalid selection! Please try again.</p>
+    </div>
+
+    <!-- DDoS Menu -->
+    <div id="ddos-menu" class="max-w-3xl mx-auto hidden">
+        <h1 class="text-4xl font-bold text-blue-700 mb-6 text-center">Advanced DDoS Attack System</h1>
+        <p class="text-center text-gray-600 mb-4">Powered by Cloudflare API: https://www.cloudflare.com/</p>
+        <div class="mb-6 bg-white p-8 rounded-lg shadow-md">
+            <input id="ddos-target" type="text" placeholder="Target URL (e.g., https://example.com)" class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <input id="ddos-port" type="text" placeholder="Target Port (default: 80)" class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <input id="ddos-duration" type="text" placeholder="Attack Duration (seconds, max 18000)" class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <select id="ddos-method" class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="1">1. HTTP Flood (Layer 7)</option>
+                <option value="2">2. SYN Flood (Layer 4)</option>
+                <option value="3">3. UDP Flood (Layer 4)</option>
+                <option value="4">4. ICMP Flood (Layer 3)</option>
+                <option value="5">5. Slowloris (Layer 7)</option>
+                <option value="6">6. DNS Amplification (Layer 4)</option>
+                <option value="7">7. Mixed Attack (All Layers)</option>
+            </select>
+            <input id="ddos-threads" type="text" placeholder="Thread Count (max 2000)" class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+        <button onclick="launchDDoS()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg">Launch Attack</button>
+        <button onclick="showScreen('main-menu')" class="bg-gray-500 hover:bg-gray-600 text-white py-3 px-8 rounded-lg ml-3">Back</button>
+        <div id="ddos-output" class="console-output mt-6"></div>
+    </div>
+
+    <script>
+        const CLOUDFLARE_API_URL = 'https://www.cloudflare.com/';
+        const CLOUDFLARE_DASHBOARD_URL = 'https://dash.cloudflare.com/31d63d36f44019be1660cd24ddf1fe20/home/domains';
+
+        const generateStats = () => {
+            try {
+                return {
+                    bot_count: Math.floor(Math.random() * 500) + 1500,
+                    online_nodes: Math.floor(Math.random() * 300) + 1200,
+                    bandwidth: Math.floor(Math.random() * 50) + 100,
+                    attack_power: Math.floor(Math.random() * 80) + 120
+                };
+            } catch (e) {
+                console.error('Error generating stats:', e);
+                return { bot_count: 1500, online_nodes: 1200, bandwidth: 100, attack_power: 120 };
+            }
+        };
+
+        const updateStats = () => {
+            try {
+                const stats = generateStats();
+                document.getElementById('stats').innerHTML = [
+                    `[STATUS] Active Bots: ${stats.bot_count} | Online Nodes: ${stats.online_nodes}`,
+                    `[SYSTEM] Bandwidth: ${stats.bandwidth} Gbps | Attack Power: ${stats.attack_power}`,
+                    `[SECURITY] Cloudflare API: ${CLOUDFLARE_API_URL}`,
+                    `[SECURITY] Dashboard: ${CLOUDFLARE_DASHBOARD_URL}`,
+                    '[SECURITY] WAF: Enabled | Bot Protection: Active'
+                ].join('<br>');
+                return stats;
+            } catch (e) {
+                console.error('Error updating stats:', e);
+                document.getElementById('stats').innerHTML = '[ERROR] Failed to update stats';
+            }
+        };
+
+        const simulateCloudflareChallenge = () => {
+            try {
+                setTimeout(() => {
+                    document.getElementById('cf-challenge').classList.add('hidden');
+                    document.getElementById('login-screen').classList.remove('hidden');
+                }, 3000);
+            } catch (e) {
+                console.error('Error in Cloudflare challenge:', e);
+            }
+        };
+
+        const handleLogin = () => {
+            try {
+                const authKey = document.getElementById('auth-key').value;
+                if (authKey === 'bot1') {
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('main-menu').classList.remove('hidden');
+                    updateStats();
+                } else {
+                    document.getElementById('auth-error').classList.remove('hidden');
+                }
+            } catch (e) {
+                console.error('Error in login:', e);
+                document.getElementById('auth-error').innerHTML = '[ERROR] Login failed';
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        };
+
+        const showScreen = (screenId) => {
+            try {
+                document.querySelectorAll('.max-w-3xl').forEach(screen => screen.classList.add('hidden'));
+                document.getElementById(screenId).classList.remove('hidden');
+                updateStats();
+                if (document.getElementById('ddos-output')) {
+                    document.getElementById('ddos-output').innerHTML = '';
+                }
+            } catch (e) {
+                console.error('Error showing screen:', e);
+            }
+        };
+
+        const launchDDoS = async () => {
+            try {
+                const target = document.getElementById('ddos-target').value;
+                if (!target) {
+                    document.getElementById('ddos-output').innerHTML = '[ERROR] Target URL is required';
+                    return;
+                }
+                const port = document.getElementById('ddos-port').value || '80';
+                let duration = parseInt(document.getElementById('ddos-duration').value) || 60;
+                duration = Math.min(duration, 18000);
+                const method = document.getElementById('ddos-method').value;
+                let threads = parseInt(document.getElementById('ddos-threads').value) || 100;
+                threads = Math.min(threads, 2000);
+
+                const methodNames = {
+                    '1': 'HTTP_Flood', '2': 'SYN_Flood', '3': 'UDP_Flood',
+                    '4': 'ICMP_Flood', '5': 'Slowloris', '6': 'DNS_Amplification', '7': 'Mixed_Attack'
+                };
+                const methodName = methodNames[method] || 'Unknown';
+                const stats = generateStats();
+                const output = document.getElementById('ddos-output');
+                output.innerHTML = [
+                    `[CLOUDFLARE] Initiating attack via API: ${CLOUDFLARE_API_URL}`,
+                    '[CLOUDFLARE] Bypassing WAF and DDoS protection...',
+                    `[TARGET] ${target}:${port}`,
+                    `[METHOD] ${methodName}`,
+                    `[DURATION] ${duration} seconds`,
+                    `[THREADS] ${threads}`,
+                    `[BOTS] ${stats.bot_count} active nodes`,
+                    '',
+                    '[STATUS] Initializing attack vectors...'
+                ].join('<br>');
+
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                output.innerHTML += '<br>[STATUS] Deploying bots across Cloudflare\'s global network...';
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                output.innerHTML += '<br>[STATUS] Configuring attack parameters...';
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                output.innerHTML += '<br>[STATUS] Starting coordinated attack...<br><br>';
+
+                for (let i = 1; i <= duration; i++) {
+                    const currentBot = Math.floor(Math.random() * stats.bot_count) + 1;
+                    const packetCount = Math.floor(Math.random() * 400) + 100;
+                    const successRate = Math.floor(Math.random() * 15) + 85;
+                    output.innerHTML += `[BOT-${currentBot}] Sending ${packetCount} packets to ${target} [Success: ${successRate}%]<br>`;
+                    const progress = Math.floor((i * 100) / duration);
+                    output.innerHTML += `[PROGRESS] ${progress}% Complete - Elapsed: ${i}/${duration} seconds<br>`;
+                    output.scrollTop = output.scrollHeight;
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                output.innerHTML += [
+                    '',
+                    '[SUCCESS] Attack completed successfully!',
+                    `[REPORT] Target ${target} should be experiencing service disruption.`,
+                    `[CLOUDFLARE] Attack traffic masked via API: ${CLOUDFLARE_API_URL}`
+                ].join('<br>');
+            } catch (e) {
+                console.error('Error in DDoS launch:', e);
+                document.getElementById('ddos-output').innerHTML = '[ERROR] Failed to launch attack';
+            }
+        };
+
+        const exitSystem = async () => {
+            try {
+                document.querySelectorAll('.max-w-3xl').forEach(screen => screen.classList.add('hidden'));
+                const exitScreen = document.createElement('div');
+                exitScreen.className = 'max-w-3xl mx-auto';
+                exitScreen.innerHTML = `
+                    <h1 class="text-4xl font-bold text-blue-700 mb-6 text-center">C2BotNetReaper Shutdown</h1>
+                    <p class="text-center text-gray-600 mb-4">Secured by Cloudflare API: ${CLOUDFLARE_API_URL}</p>
+                    <div class="console-output">
+                        [STATUS] Securing system and erasing traces...<br>
+                        [CLOUDFLARE] Terminating secure API session...
+                    </div>
+                `;
+                document.body.appendChild(exitScreen);
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                const consoleOutput = exitScreen.querySelector('.console-output');
+                consoleOutput.innerHTML += [
+                    '[SUCCESS] All connections terminated securely.',
+                    '[NOTE] System logs have been encrypted.',
+                    `[CLOUDFLARE] Session cleared via API: ${CLOUDFLARE_API_URL}`,
+                    '',
+                    'C2BotNetReaper - Going offline...'
+                ].join('<br>');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                document.body.innerHTML = '';
+            } catch (e) {
+                console.error('Error in exit system:', e);
+            }
+        };
+
+        // Start with Cloudflare challenge simulation
+        try {
+            simulateCloudflareChallenge();
+        } catch (e) {
+            console.error('Error starting challenge:', e);
+        }
+
+        // Allow Enter key for login
+        document.addEventListener('keypress', (e) => {
+            try {
+                if (e.key === 'Enter' && !document.getElementById('login-screen').classList.contains('hidden')) {
+                    handleLogin();
+                }
+            } catch (e) {
+                console.error('Error in keypress handler:', e);
+            }
+        });
+    </script>
+</body>
+</html>
